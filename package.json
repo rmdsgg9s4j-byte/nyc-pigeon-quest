@@ -1,0 +1,21 @@
+{
+  "name": "nyc-pigeon-quest",
+  "version": "0.1.0",
+  "private": true,
+  "description": "醜萌絨毛鴿・紐約 10 站大冒險（支援遠端雙人 P2P 連線與跨平台網頁遊玩）",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "devDependencies": {
+    "@types/three": "^0.160.0",
+    "typescript": "^5.3.3",
+    "vite": "^4.5.3"
+  },
+  "dependencies": {
+    "peerjs": "^1.5.4",
+    "three": "^0.160.1"
+  }
+}
