@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NYC Pigeon Plush Quest — 醜萌絨毛鴿子紐約大冒險</title>
+    
+    <script type="module" crossorigin src="./assets/index-821324ca.js"></script>
+    <link rel="stylesheet" href="./assets/index-dacb9503.css">
+  </head>
+  <body>
+    <div id="app">
+      <header class="top-bar">
+        <div class="brand">
+          <span class="mta-bullet mta-pink">P</span>
+          <span class="brand-title">NYC PIGEON PLUSH QUEST</span>
+          <span class="brand-sub">🧸 醜萌絨毛娃娃・紐約 10 站大冒險</span>
+        </div>
+        <div class="top-controls">
+          <button id="btn-shop" class="dq-btn dq-btn-gold" title="強化武器、買可愛3D帽子與補血美食 (B)">
+            🛒 商店鍛造 (B)
+          </button>
+          <button id="btn-map" class="dq-btn" title="10 座紐約絨毛街區地鐵圖 & 無盡深淵 (M)">
+            🚇 地鐵圖 (M)
+          </button>
+          <button id="btn-save" class="dq-btn" title="3 欄位絨毛日記存檔 / 讀取 / 匯出">
+            💾 存檔
+          </button>
+          <button id="btn-net" class="dq-btn dq-btn-accent" title="建立或加入遠端雙人連線房間（Mac / Windows 跨電腦連線！）">
+            🌐 遠端連線
+          </button>
+          <button id="btn-coop" class="dq-btn" title="開啟或關閉同機雙人合作">
+            👥 本機雙人：關
+          </button>
+          <button id="btn-quality" class="dq-btn" title="Intel Mac 可切換省電流暢模式">
+            ✨ 畫質：高
+          </button>
+          <button id="btn-sound" class="dq-btn" title="開關音效與背景音樂">
+            🔊 音效：開
+          </button>
+        </div>
+      </header>
+
+      <main class="stage-wrap">
+        <div id="game-stage" class="stage-frame">
+          <!-- Warm Plush Storybook Vignette & Perfect Dodge Slow-Mo Glow -->
+          <div class="plush-vignette"></div>
+          <div id="slowmo-overlay" class="slowmo-overlay hidden">⚡ PERFECT DODGE!</div>
+
+          <!-- Floating Cozy Plush HUD -->
+          <div class="hud-top-overlay">
+            <div class="hud-pill hud-station">
+              <span id="hud-station-bullet" class="mta-bullet mta-blue">A</span>
+              <div>
+                <div id="hud-station-name" class="hud-station-name">披薩街（小義大利開放街區）</div>
+                <div id="hud-quest-state" class="hud-quest lock">⭐ 探索任務：尋找 3 枚黃金披薩碎片 (0/3)</div>
+              </div>
+            </div>
+
+            <div class="hud-pill hud-rpg-stats">
+              <div class="rpg-row">
+                <span id="hud-level" class="lv-badge">Lv.1</span>
+                <div class="exp-track" title="經驗值 EXP">
+                  <div id="hud-exp-fill" class="exp-fill"></div>
+                </div>
+              </div>
+              <div class="rpg-row wallet-mini">
+                <span>🪙 <b id="hud-coins">50</b></span>
+                <span>💎 <b id="hud-crystals">1</b></span>
+                <span>✦ <b id="hud-tokens">0/30</b></span>
+                <span>🌭 <b id="hud-snack-count">3</b>(R)</span>
+              </div>
+            </div>
+
+            <div class="hud-pill hud-hearts-group">
+              <div class="heart-row">
+                <span class="p-tag p1">1P</span>
+                <div>
+                  <div id="hud-p1-hearts" class="hearts">♥♥♥♥♥♥</div>
+                  <div class="mp-track"><div id="hud-p1-mp-fill" class="mp-fill"></div></div>
+                </div>
+              </div>
+              <div id="hud-p2-wrap" class="heart-row hidden">
+                <span class="p-tag p2">2P</span>
+                <div>
+                  <div id="hud-p2-hearts" class="hearts">♥♥♥♥♥♥</div>
+                  <div class="mp-track"><div id="hud-p2-mp-fill" class="mp-fill"></div></div>
+                </div>
+              </div>
+              <div id="hud-bond-wrap" class="bond-wrap hidden">
+                <div id="hud-bond-label" class="bond-label">⚡ 雙人羈絆 35%</div>
+                <div class="bond-track"><div id="hud-bond-fill" class="bond-fill"></div></div>
+              </div>
+            </div>
+
+            <div class="hud-pill hud-badges-wrap">
+              <span class="hud-badges-label">NYC 貼紙冊 (10)</span>
+              <div id="hud-badges" class="mini-badges"></div>
+            </div>
+          </div>
+
+          <!-- Live Plush Mini-Map Radar -->
+          <div class="minimap-box">
+            <div class="minimap-title">🗺️ 紐約街區雷達（⭐機關 🔒Boss門）</div>
+            <canvas id="minimap-canvas" width="168" height="124"></canvas>
+          </div>
+
+          <!-- Auto-save / System Toast -->
+          <div id="save-toast" class="save-toast hidden">💾 已自動存檔</div>
+
+          <!-- 3D Projected Popups & Interact Prompt -->
+          <div id="popup-layer" class="popup-layer"></div>
+          <div id="interact-bubble" class="interact-bubble hidden"></div>
+
+          <!-- Boss HP & Shield Bar -->
+          <div id="boss-bar-wrap" class="dq-panel boss-bar-wrap hidden">
+            <div id="boss-name" class="boss-name">👑 BOSS</div>
+            <div id="boss-shield" class="boss-shield">🛡️ 結晶護盾：◆◆◆◆</div>
+            <div class="boss-hp-track">
+              <div id="boss-hp-fill" class="boss-hp-fill"></div>
+            </div>
+          </div>
+
+          <!-- Cozy Storybook Dialog Box -->
+          <div id="dq-dialog" class="dq-panel dq-dialog hidden">
+            <div id="dq-dialog-speaker" class="dq-dialog-speaker">NPC</div>
+            <div id="dq-dialog-text" class="dq-dialog-text"></div>
+            <div class="dq-dialog-next">按 Space / E 或點擊繼續 ▼</div>
+          </div>
+
+          <!-- Subway Transition -->
+          <div id="subway-transition" class="overlay hidden">
+            <div class="dq-panel transition-card">
+              <div class="subway-train-anim">🚇═══════════</div>
+              <div id="subway-transition-text" class="transition-title">🚇 前往下一站...</div>
+              <div class="transition-sub">Ding-Dong! Stand clear of the closing doors please!</div>
+            </div>
+          </div>
+
+          <!-- Title Screen -->
+          <div id="title-overlay" class="overlay">
+            <div class="dq-panel title-card">
+              <div class="title-hero-row">
+                <!-- Cute Ugly-Cute Plush Pigeon P1 Mascot -->
+                <svg class="title-plush-svg" viewBox="0 0 120 130" aria-label="1P 醜萌絨毛鴿">
+                  <ellipse cx="60" cy="70" rx="34" ry="38" fill="#9aa6b5" stroke="#3b2f2f" stroke-width="4" />
+                  <ellipse cx="62" cy="84" rx="22" ry="22" fill="#e4e8ee" />
+                  <path d="M46 34 Q44 16 56 30 Q62 12 68 30 Q78 18 74 34" fill="#9aa6b5" stroke="#3b2f2f" stroke-width="3.5" />
+                  <rect x="31" y="65" width="58" height="14" rx="7" fill="#e11d48" stroke="#3b2f2f" stroke-width="3.5" />
+                  <rect x="34" y="75" width="13" height="22" rx="5" fill="#e11d48" stroke="#3b2f2f" stroke-width="3" />
+                  <circle cx="46" cy="52" r="10" fill="#fffdf8" stroke="#3b2f2f" stroke-width="3.5" />
+                  <circle cx="44" cy="53" r="4.8" fill="#18181b" />
+                  <circle cx="74" cy="54" r="8" fill="#fffdf8" stroke="#3b2f2f" stroke-width="3.5" />
+                  <circle cx="76" cy="55" r="4" fill="#18181b" />
+                  <path d="M66 53 A8.5 8.5 0 0 1 82 53 Z" fill="#9aa6b5" stroke="#3b2f2f" stroke-width="3" />
+                  <ellipse cx="60" cy="60" rx="8" ry="5" fill="#fb923c" stroke="#3b2f2f" stroke-width="3" />
+                  <ellipse cx="64" cy="66" rx="4" ry="5" fill="#fb7185" stroke="#3b2f2f" stroke-width="2.5" />
+                  <rect x="44" y="102" width="10" height="20" rx="5" fill="#fb923c" stroke="#3b2f2f" stroke-width="3" />
+                  <rect x="64" y="102" width="10" height="20" rx="5" fill="#fb923c" stroke="#3b2f2f" stroke-width="3" />
+                </svg>
+
+                <div>
+                  <div class="title-badges">
+                    <span class="mta-bullet mta-blue">A</span>
+                    <span class="mta-bullet mta-orange">B</span>
+                    <span class="mta-bullet mta-brown">J</span>
+                    <span class="mta-bullet mta-green">6</span>
+                    <span class="mta-bullet mta-purple">F</span>
+                    <span class="mta-bullet mta-yellow">N</span>
+                    <span class="mta-bullet mta-pink">L</span>
+                    <span class="mta-bullet mta-cyan">7</span>
+                    <span class="mta-bullet mta-amber">D</span>
+                    <span class="mta-bullet mta-red">1</span>
+                  </div>
+                  <h1 class="hero-title">醜萌絨毛鴿・紐約大冒險</h1>
+                  <p class="hero-subtitle">NYC PIGEON PLUSH QUEST — 10 STATIONS CO-OP</p>
+                </div>
+
+                <!-- Cute Ugly-Cute Plush Pigeon P2 Mascot -->
+                <svg class="title-plush-svg flip-h" viewBox="0 0 120 130" aria-label="2P 醜萌絨毛鴿">
+                  <ellipse cx="60" cy="70" rx="34" ry="38" fill="#d8e6f2" stroke="#3b2f2f" stroke-width="4" />
+                  <ellipse cx="62" cy="84" rx="22" ry="22" fill="#fffdf8" />
+                  <path d="M46 34 Q44 16 56 30 Q62 12 68 30 Q78 18 74 34" fill="#d8e6f2" stroke="#3b2f2f" stroke-width="3.5" />
+                  <rect x="31" y="65" width="58" height="14" rx="7" fill="#38bdf8" stroke="#3b2f2f" stroke-width="3.5" />
+                  <rect x="34" y="75" width="13" height="22" rx="5" fill="#38bdf8" stroke="#3b2f2f" stroke-width="3" />
+                  <circle cx="46" cy="52" r="10" fill="#fffdf8" stroke="#3b2f2f" stroke-width="3.5" />
+                  <circle cx="44" cy="53" r="4.8" fill="#18181b" />
+                  <circle cx="74" cy="54" r="8" fill="#fffdf8" stroke="#3b2f2f" stroke-width="3.5" />
+                  <circle cx="76" cy="55" r="4" fill="#18181b" />
+                  <path d="M66 53 A8.5 8.5 0 0 1 82 53 Z" fill="#d8e6f2" stroke="#3b2f2f" stroke-width="3" />
+                  <ellipse cx="60" cy="60" rx="8" ry="5" fill="#fb923c" stroke="#3b2f2f" stroke-width="3" />
+                  <ellipse cx="64" cy="66" rx="4" ry="5" fill="#fb7185" stroke="#3b2f2f" stroke-width="2.5" />
+                  <rect x="44" y="102" width="10" height="20" rx="5" fill="#fb923c" stroke="#3b2f2f" stroke-width="3" />
+                  <rect x="64" y="102" width="10" height="20" rx="5" fill="#fb923c" stroke="#3b2f2f" stroke-width="3" />
+                </svg>
+              </div>
+              <p class="title-desc">
+                <strong>Snoboll × Jellycat 醜萌絨毛娃娃全角色（大小眼＋垂墜燈芯絨腳＋手持武器動作！）</strong> × <strong>10 座紐約開放街區</strong>！<br />
+                搭地鐵暢遊披薩街、中央公園、唐人街、博物館、布魯克林、時代廣場、<strong>蘇活甜點街、中央車站、帝國大廈</strong>與自由碼頭！利用各站<strong>弱點武器（2.15 倍暴擊＋破盾！）</strong>收集 9 枚紐約貼紙，奪回最終大獎 <strong>🔑 New York City Key</strong>！
+              </p>
+              <div class="title-actions">
+                <button id="btn-continue-save" class="dq-btn dq-btn-gold hidden">
+                  ▶ 繼續冒險
+                </button>
+                <button id="btn-start-1p" class="dq-btn dq-btn-primary">
+                  ▶ 單人新冒險 (1P)
+                </button>
+                <button id="btn-start-2p" class="dq-btn dq-btn-accent">
+                  ▶ 同機雙人 (2P)
+                </button>
+                <button id="btn-open-net-title" class="dq-btn dq-btn-gold">
+                  🌐 遠端雙人連線
+                </button>
+                <button id="btn-open-save-title" class="dq-btn">
+                  📖 讀取絨毛日記
+                </button>
+              </div>
+              <div class="controls-hint">
+                <span><strong>1P 操作：</strong>WASD 移動 ／ 輕按 <b>Space</b> 攻擊 ／ <b>長按 Space</b> 蓄力破盾 ／ <b>Shift</b> 精準閃避 ／ <b>F</b> 特技 ／ <b>1–6</b> 換武器</span>
+                <span><strong>2P 合作：</strong>方向鍵移動 ／ <b>Enter</b> 攻擊＆長按破盾 ／ <b>L</b> 特技 ／ 右Shift 閃避 ／ <b>V</b> 擊掌共享血量 ／ <b>C</b> 合體大絕</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 10-Station Interactive NYC Subway Map -->
+          <div id="subway-overlay" class="overlay hidden">
+            <div class="dq-panel subway-modal">
+              <div class="subway-header">
+                <div>
+                  <span class="mta-bullet mta-pink">M</span>
+                  <strong>NYC SUBWAY — 10 座紐約絨毛街區地鐵圖</strong>
+                </div>
+                <div class="subway-header-btns">
+                  <button id="btn-hard-mode" class="dq-btn dq-btn-sm">🔥 困難模式：關</button>
+                  <button id="btn-endless" class="dq-btn dq-btn-sm dq-btn-gold">🚇 無盡深淵爬塔</button>
+                  <button id="btn-close-map" class="dq-btn dq-btn-sm">✕ 關閉</button>
+                </div>
+              </div>
+              <p class="subway-tip">全部 10 座紐約街區各有 3 個解謎機關（開啟東南方 Boss 門）與 3 枚隱藏紐約代幣（共 30 枚）。集滿 6 枚貼紙解鎖自由碼頭最終大戰！</p>
+              <div id="subway-stations-grid" class="subway-grid"></div>
+              <div class="badge-case">
+                <div class="badge-case-title">🎒 紐約貼紙與金鑰匙收藏冊（9 枚貼紙 ＋ 1 把金鑰匙）</div>
+                <div id="badge-slots" class="badge-slots"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Shop & Forge Modal -->
+          <div id="shop-overlay" class="overlay hidden">
+            <div class="dq-panel shop-modal">
+              <div class="subway-header">
+                <div><strong>🛒 紐約絨毛精品店 ＆ 武器強化工坊</strong></div>
+                <button id="btn-close-shop" class="dq-btn dq-btn-sm">✕ 關閉 (B)</button>
+              </div>
+              <div class="shop-tabs">
+                <button class="dq-btn dq-btn-sm shop-tab-btn active" data-tab="forge">🔨 武器強化 (+1~+5)</button>
+                <button class="dq-btn dq-btn-sm shop-tab-btn" data-tab="hats">🧢 3D 絨毛帽店</button>
+                <button class="dq-btn dq-btn-sm shop-tab-btn" data-tab="snacks">🌭 紐約美食補給</button>
+              </div>
+              <div id="shop-content" class="shop-content"></div>
+            </div>
+          </div>
+
+          <!-- 3-Slot Save / Load Modal -->
+          <div id="save-overlay" class="overlay hidden">
+            <div class="dq-panel save-modal">
+              <div class="subway-header">
+                <div><strong>📖 紐約絨毛日記 — 存檔 ＆ 讀取</strong></div>
+                <div class="subway-header-btns">
+                  <button id="btn-export-save" class="dq-btn dq-btn-sm">📤 匯出 .json</button>
+                  <button id="btn-import-save" class="dq-btn dq-btn-sm">📥 匯入 .json</button>
+                  <input id="input-import-save" type="file" accept=".json" class="hidden" />
+                  <button id="btn-close-save" class="dq-btn dq-btn-sm">✕ 關閉</button>
+                </div>
+              </div>
+              <p class="subway-tip">支援 3 個獨立存檔欄位、自動存檔與 .json 檔案匯出備份（Mac 與 Windows 瀏覽器可互通存檔）！</p>
+              <div id="save-slots" class="save-slots"></div>
+            </div>
+          </div>
+
+          <!-- Remote Online 2P Co-op Modal -->
+          <div id="net-overlay" class="overlay hidden">
+            <div class="dq-panel net-modal">
+              <div class="subway-header">
+                <div><strong>🌐 遠端雙人連線（WebRTC P2P — Mac & Windows 跨電腦同樂！）</strong></div>
+                <button id="btn-close-net" class="dq-btn dq-btn-sm">✕ 關閉</button>
+              </div>
+              <p class="subway-tip">
+                兩台不同電腦（Mac 與 Windows 互通）打開同一個遊戲網頁後，一人按「建立房間」取得 4 位房號，另一人輸入房號按「加入房間」就能立刻遠端雙人一起打怪！（加入的 2P 夥伴直接用自己鍵盤的 <b>WASD + Space + Shift + F</b> 操作小藍喔！）
+              </p>
+              <div id="net-status-box" class="net-status-box">尚未連線（可隨時建立或加入遠端雙人房間）</div>
+
+              <div class="net-grid">
+                <div class="net-card">
+                  <div class="net-card-title">🏠 當房主（操作 1P 咕咕）</div>
+                  <div class="net-card-desc">建立一個專屬房間號碼，傳給朋友即可遠端加入你的紐約地圖與存檔進度！</div>
+                  <div class="net-room-row">
+                    <span id="net-room-code" class="net-room-code">----</span>
+                    <button id="btn-net-copy" class="dq-btn dq-btn-sm" disabled>📋 複製房號</button>
+                  </div>
+                  <button id="btn-net-host" class="dq-btn dq-btn-primary">✨ 建立遠端房間</button>
+                </div>
+
+                <div class="net-card">
+                  <div class="net-card-title">✈️ 加入朋友（操作 2P 小藍）</div>
+                  <div class="net-card-desc">輸入朋友給你的房號（例如 NYC-4829 或 4829），直接用 WASD 一起合作打魔王！</div>
+                  <input id="input-net-code" class="net-input" type="text" maxlength="10" placeholder="輸入房號，例如 4829" />
+                  <button id="btn-net-join" class="dq-btn dq-btn-accent">🚀 加入房間</button>
+                </div>
+              </div>
+
+              <div class="net-footer">
+                <button id="btn-net-disconnect" class="dq-btn dq-btn-sm hidden">🔌 斷開連線</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Victory Overlay -->
+          <div id="victory-overlay" class="overlay hidden">
+            <div class="dq-panel victory-card">
+              <div class="victory-key">🔑🗽✨</div>
+              <h2>恭喜獲得 NEW YORK CITY KEY！</h2>
+              <p id="victory-summary"></p>
+              <div class="victory-badges" id="victory-badges"></div>
+              <div class="title-actions">
+                <button id="btn-keep-playing" class="dq-btn dq-btn-primary">
+                  ▶ 繼續探索 30 枚隱藏代幣
+                </button>
+                <button id="btn-restart" class="dq-btn">
+                  🚇 打開地鐵圖挑戰困難模式
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bottom Weapon & Controls Bar -->
+        <footer class="hud-footer dq-panel">
+          <div class="hud-section">
+            <span class="hud-label">武器 (1–6/Q)：</span>
+            <div id="weapon-bar" class="weapon-bar"></div>
+          </div>
+          <div class="hud-section hud-help">
+            <span>輕擊/<b>長按破盾 Space</b></span>
+            <span>精準閃避 <b>Shift</b></span>
+            <span>特技 <b>F</b></span>
+            <span>擊掌 <b>V</b></span>
+            <span>合體技 <b>C</b></span>
+            <span>熱狗 <b>R</b></span>
+            <span>商店 <b>B</b></span>
+          </div>
+        </footer>
+      </main>
+    </div>
+    
+  </body>
+</html>
