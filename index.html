@@ -2,7 +2,10 @@
 <html lang="zh-Hant">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
     <title>NYC Pigeon Plush Quest — 醜萌絨毛鴿子紐約大冒險</title>
     <link rel="stylesheet" href="/src/style.css" />
   </head>
@@ -103,6 +106,20 @@
             <canvas id="minimap-canvas" width="168" height="124"></canvas>
           </div>
 
+          <!-- Mobile / Touch On-Screen Controls (auto-shown on phones & touchscreens) -->
+          <div id="touch-controls" class="touch-controls">
+            <div id="touch-joystick" class="touch-joystick" aria-label="移動搖桿">
+              <div id="touch-stick-thumb" class="touch-stick-thumb"></div>
+            </div>
+            <div class="touch-actions">
+              <button id="tbtn-interact" class="touch-btn touch-btn-sm" type="button">💬 互動</button>
+              <button id="tbtn-snack" class="touch-btn touch-btn-sm" type="button">🌭 補血</button>
+              <button id="tbtn-dash" class="touch-btn touch-btn-sky" type="button">💨 閃避</button>
+              <button id="tbtn-skill" class="touch-btn touch-btn-gold" type="button">✨ 特技</button>
+              <button id="tbtn-attack" class="touch-btn touch-btn-atk" type="button">⚔️ 攻擊</button>
+            </div>
+          </div>
+
           <!-- Auto-save / System Toast -->
           <div id="save-toast" class="save-toast hidden">💾 已自動存檔</div>
 
@@ -192,10 +209,6 @@
                   <rect x="64" y="102" width="10" height="20" rx="5" fill="#fb923c" stroke="#3b2f2f" stroke-width="3" />
                 </svg>
               </div>
-              <p class="title-desc">
-                <strong>Snoboll × Jellycat 醜萌絨毛娃娃全角色（大小眼＋垂墜燈芯絨腳＋手持武器動作！）</strong> × <strong>10 座紐約開放街區</strong>！<br />
-                搭地鐵暢遊披薩街、中央公園、唐人街、博物館、布魯克林、時代廣場、<strong>蘇活甜點街、中央車站、帝國大廈</strong>與自由碼頭！利用各站<strong>弱點武器（2.15 倍暴擊＋破盾！）</strong>收集 9 枚紐約貼紙，奪回最終大獎 <strong>🔑 New York City Key</strong>！
-              </p>
               <div class="title-actions">
                 <button id="btn-continue-save" class="dq-btn dq-btn-gold hidden">
                   ▶ 繼續冒險

@@ -24,6 +24,14 @@ export class InputManager {
   private keysJustPressed = new Set<string>();
   private keysJustReleased = new Set<string>();
 
+  // Virtual touch controls for mobile / tablet browsers
+  private vStickX = 0;
+  private vStickZ = 0;
+  private vAttackHeld = false;
+  private vAttackJustPressed = false;
+  private vAttackJustReleased = false;
+  private vPressed = new Set<string>();
+
   constructor() {
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
@@ -53,7 +61,28 @@ export class InputManager {
     this.keysDown.clear();
     this.keysJustPressed.clear();
     this.keysJustReleased.clear();
+    this.vStickX = 0;
+    this.vStickZ = 0;
+    this.vAttackHeld = false;
+    this.vAttackJustPressed = false;
+    this.vAttackJustReleased = false;
+    this.vPressed.clear();
   };
+
+  public setVirtualStick(dx: number, dz: number): void {
+    this.vStickX = dx;
+    this.vStickZ = dz;
+  }
+
+  public setVirtualAttack(held: boolean): void {
+    if (held && !this.vAttackHeld) this.vAttackJustPressed = true;
+    if (!held && this.vAttackHeld) this.vAttackJustReleased = true;
+    this.vAttackHeld = held;
+  }
+
+  public triggerVirtualAction(action: 'dash' | 'skill' | 'interact' | 'snack' | 'highfive' | 'ult'): void {
+    this.vPressed.add(action);
+  }
 
   public wasPressed(code: string): boolean {
     return this.keysJustPressed.has(code);
@@ -70,6 +99,9 @@ export class InputManager {
   public endFrame(): void {
     this.keysJustPressed.clear();
     this.keysJustReleased.clear();
+    this.vAttackJustPressed = false;
+    this.vAttackJustReleased = false;
+    this.vPressed.clear();
   }
 
   public getPlayerInput(playerId: 1 | 2, coopActive: boolean): PlayerInput {
@@ -82,20 +114,25 @@ export class InputManager {
       if (this.isDown('KeyW') || (!coopActive && this.isDown('ArrowUp'))) dz -= 1;
       if (this.isDown('KeyS') || (!coopActive && this.isDown('ArrowDown'))) dz += 1;
 
+      if (Math.abs(this.vStickX) > 0.05 || Math.abs(this.vStickZ) > 0.05) {
+        dx = this.vStickX;
+        dz = this.vStickZ;
+      }
+
       const atkKeys = coopActive ? ['Space', 'KeyJ'] : ['Space', 'KeyJ', 'KeyZ'];
       return {
         dx,
         dz,
-        attackPressed: atkKeys.some((k) => this.wasPressed(k)),
-        attackHeld: atkKeys.some((k) => this.isDown(k)),
-        attackReleased: atkKeys.some((k) => this.wasReleased(k)),
-        skillPressed: this.wasPressed('KeyF') || this.wasPressed('KeyX'),
-        dashPressed: this.wasPressed('ShiftLeft') || this.wasPressed('KeyK'),
-        interactPressed: this.wasPressed('KeyE') || (!coopActive && this.wasPressed('Enter')),
+        attackPressed: atkKeys.some((k) => this.wasPressed(k)) || this.vAttackJustPressed,
+        attackHeld: atkKeys.some((k) => this.isDown(k)) || this.vAttackHeld,
+        attackReleased: atkKeys.some((k) => this.wasReleased(k)) || this.vAttackJustReleased,
+        skillPressed: this.wasPressed('KeyF') || this.wasPressed('KeyX') || this.vPressed.has('skill'),
+        dashPressed: this.wasPressed('ShiftLeft') || this.wasPressed('KeyK') || this.vPressed.has('dash'),
+        interactPressed: this.wasPressed('KeyE') || (!coopActive && this.wasPressed('Enter')) || this.vPressed.has('interact'),
         cycleWeaponPressed: this.wasPressed('KeyQ') || this.wasPressed('Tab'),
-        snackPressed: this.wasPressed('KeyR'),
-        highFivePressed: this.wasPressed('KeyV'),
-        coopUltPressed: this.wasPressed('KeyC'),
+        snackPressed: this.wasPressed('KeyR') || this.vPressed.has('snack'),
+        highFivePressed: this.wasPressed('KeyV') || this.vPressed.has('highfive'),
+        coopUltPressed: this.wasPressed('KeyC') || this.vPressed.has('ult'),
       };
     }
 

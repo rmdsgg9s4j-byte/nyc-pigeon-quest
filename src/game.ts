@@ -612,6 +612,7 @@ export class PigeonQuest3DGame {
     });
 
     this.bindEvents();
+    this.bindTouchControls();
     this.refreshTitleContinueButton();
     this.initPlayersFromSave();
     this.loadStation(this.save.currentStationId, false, false);
@@ -619,17 +620,92 @@ export class PigeonQuest3DGame {
     this.renderWeaponBar();
 
     window.addEventListener('resize', this.onResize);
+    window.addEventListener('orientationchange', this.onResize);
     this.lastFrameTime = performance.now();
     requestAnimationFrame(this.loop);
   }
 
+  private lastStageW = 0;
+  private lastStageH = 0;
+
   private onResize = (): void => {
     const w = this.container.clientWidth || 960;
     const h = this.container.clientHeight || 600;
+    this.lastStageW = w;
+    this.lastStageH = h;
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h);
   };
+
+  private bindTouchControls(): void {
+    const joy = document.getElementById('touch-joystick');
+    const thumb = document.getElementById('touch-stick-thumb');
+    if (joy && thumb) {
+      let activePtr: number | null = null;
+      const updateStick = (clientX: number, clientY: number) => {
+        const rect = joy.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const maxR = rect.width * 0.36;
+        let dx = clientX - cx;
+        let dy = clientY - cy;
+        const len = Math.hypot(dx, dy);
+        if (len > maxR) {
+          dx = (dx / len) * maxR;
+          dy = (dy / len) * maxR;
+        }
+        thumb.style.transform = `translate(${dx}px, ${dy}px)`;
+        this.input.setVirtualStick(dx / maxR, dy / maxR);
+      };
+      const resetStick = () => {
+        activePtr = null;
+        thumb.style.transform = 'translate(0px, 0px)';
+        this.input.setVirtualStick(0, 0);
+      };
+      joy.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        activePtr = e.pointerId;
+        joy.setPointerCapture(e.pointerId);
+        updateStick(e.clientX, e.clientY);
+      });
+      joy.addEventListener('pointermove', (e) => {
+        if (activePtr !== e.pointerId) return;
+        e.preventDefault();
+        updateStick(e.clientX, e.clientY);
+      });
+      joy.addEventListener('pointerup', (e) => {
+        if (activePtr === e.pointerId) resetStick();
+      });
+      joy.addEventListener('pointercancel', (e) => {
+        if (activePtr === e.pointerId) resetStick();
+      });
+    }
+
+    const atkBtn = document.getElementById('tbtn-attack');
+    if (atkBtn) {
+      atkBtn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        this.input.setVirtualAttack(true);
+      });
+      const releaseAtk = () => this.input.setVirtualAttack(false);
+      atkBtn.addEventListener('pointerup', releaseAtk);
+      atkBtn.addEventListener('pointercancel', releaseAtk);
+      atkBtn.addEventListener('pointerleave', releaseAtk);
+    }
+
+    const bindTap = (id: string, action: 'dash' | 'skill' | 'interact' | 'snack') => {
+      const btn = document.getElementById(id);
+      btn?.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        this.input.triggerVirtualAction(action);
+      });
+    };
+    bindTap('tbtn-dash', 'dash');
+    bindTap('tbtn-skill', 'skill');
+    bindTap('tbtn-interact', 'interact');
+    bindTap('tbtn-snack', 'snack');
+  }
 
   private refreshTitleContinueButton(): void {
     const existing = loadSlot(this.activeSlot);
@@ -2149,6 +2225,13 @@ export class PigeonQuest3DGame {
   private loop = (now: number): void => {
     const rawDt = Math.min(0.05, (now - this.lastFrameTime) / 1000);
     this.lastFrameTime = now;
+
+    // Keep WebGL canvas aspect ratio crisp whenever mobile Safari address bar / orientation changes
+    const cw = this.container.clientWidth;
+    const ch = this.container.clientHeight;
+    if (cw > 0 && ch > 0 && (cw !== this.lastStageW || ch !== this.lastStageH)) {
+      this.onResize();
+    }
 
     if (this.hitstopTimer > 0) {
       this.hitstopTimer = Math.max(0, this.hitstopTimer - rawDt);
